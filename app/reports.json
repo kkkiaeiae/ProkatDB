@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Айлар бойынша түсім",
+    "sql": "SELECT substr(b.start_date, 1, 7) AS \"Ай\", COUNT(*) AS \"Шарт\", SUM(b.days) AS \"Тәулік\", ROUND(SUM(b.base_cost)) AS \"Жалдау, ₸\", ROUND(SUM(b.services_cost)) AS \"Қызметтер, ₸\", ROUND(SUM(b.penalties_cost)) AS \"Айыппұл, ₸\", ROUND(SUM(b.total)) AS \"Барлығы, ₸\" FROM v_rental_balance b WHERE b.status <> 'Күші жойылған' AND b.start_date <= :today GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "name": "Кластар бойынша көрсеткіштер",
+    "sql": "SELECT cc.name AS \"Класс\", cc.daily_rate AS \"Тариф, ₸\", (SELECT COUNT(*) FROM cars x WHERE x.class_id = cc.class_id) AS \"Көлік\", COUNT(b.rental_id) AS \"Шарт\", ROUND(AVG(b.days), 1) AS \"Орташа тәулік\", ROUND(SUM(b.total)) AS \"Түсім, ₸\", ROUND(SUM(b.total) / (SELECT COUNT(*) FROM cars x WHERE x.class_id = cc.class_id)) AS \"Бір көлікке, ₸\" FROM car_classes cc LEFT JOIN cars c ON c.class_id = cc.class_id LEFT JOIN v_rental_balance b ON b.car_id = c.car_id AND b.status <> 'Күші жойылған' AND b.start_date <= :today GROUP BY cc.class_id ORDER BY \"Түсім, ₸\" DESC"
+  },
+  {
+    "name": "Көліктердің пайдаланылу деңгейі",
+    "sql": "WITH period AS (SELECT '2026-01-05' AS d1, :today AS d2), busy AS (SELECT r.car_id, SUM(MAX(0, julianday(MIN(COALESCE(r.actual_return_date, r.end_date), p.d2)) - julianday(MAX(r.start_date, p.d1)))) AS days FROM rentals r, period p WHERE r.status IN ('Белсенді', 'Аяқталған') AND r.start_date < p.d2 GROUP BY r.car_id) SELECT c.plate_no AS \"Нөмірі\", c.brand || ' ' || c.model AS \"Көлік\", cc.name AS \"Класс\", CAST(COALESCE(busy.days, 0) AS INTEGER) AS \"Жалдағы тәулік\", ROUND(100.0 * COALESCE(busy.days, 0) / (julianday(p.d2) - julianday(p.d1)), 1) AS \"Пайдаланылуы, %\", c.mileage AS \"Жүрісі, км\" FROM cars c JOIN car_classes cc ON cc.class_id = c.class_id CROSS JOIN period p LEFT JOIN busy ON busy.car_id = c.car_id ORDER BY \"Пайдаланылуы, %\" DESC"
+  },
+  {
+    "name": "Кластағы көліктер рейтингі",
+    "sql": "SELECT class AS \"Класс\", car AS \"Көлік\", revenue AS \"Түсім, ₸\", RANK() OVER (PARTITION BY class ORDER BY revenue DESC) AS \"Кластағы орны\" FROM (SELECT cc.name AS class, c.brand || ' ' || c.model || ' (' || c.plate_no || ')' AS car, CAST(SUM(b.total) AS INTEGER) AS revenue FROM v_rental_balance b JOIN cars c ON c.car_id = b.car_id JOIN car_classes cc ON cc.class_id = c.class_id WHERE b.status <> 'Күші жойылған' AND b.start_date <= :today GROUP BY c.car_id) ORDER BY \"Класс\", \"Кластағы орны\""
+  },
+  {
+    "name": "Филиалдар бойынша",
+    "sql": "SELECT br.name AS \"Филиал\", br.city AS \"Қала\", (SELECT COUNT(*) FROM cars c WHERE c.branch_id = br.branch_id) AS \"Қазір көлік\", COUNT(b.rental_id) AS \"Берілген шарт\", ROUND(SUM(b.total)) AS \"Түсім, ₸\", (SELECT COUNT(*) FROM rentals r2 JOIN branches x ON x.branch_id = r2.return_branch_id WHERE r2.pickup_branch_id = br.branch_id AND x.city <> br.city AND r2.status <> 'Күші жойылған') AS \"Басқа қалада қайтарылды\" FROM branches br LEFT JOIN rentals r ON r.pickup_branch_id = br.branch_id LEFT JOIN v_rental_balance b ON b.rental_id = r.rental_id AND b.status <> 'Күші жойылған' AND b.start_date <= :today GROUP BY br.branch_id ORDER BY \"Түсім, ₸\" DESC"
+  },
+  {
+    "name": "Қосымша қызметтердің сұранысы",
+    "sql": "SELECT s.name AS \"Қызмет\", s.price AS \"Бағасы, ₸\", s.pricing AS \"Есептеу\", COUNT(rs.rental_id) AS \"Шарт\", ROUND(100.0 * COUNT(rs.rental_id) / (SELECT COUNT(*) FROM rentals WHERE status <> 'Күші жойылған' AND start_date <= :today), 1) AS \"Шарттардың %\", ROUND(COALESCE(SUM(rs.price * rs.quantity), 0)) AS \"Түсім, ₸\" FROM services s LEFT JOIN rental_services rs ON rs.service_id = s.service_id AND rs.rental_id IN (SELECT rental_id FROM rentals WHERE status <> 'Күші жойылған' AND start_date <= :today) GROUP BY s.service_id ORDER BY \"Түсім, ₸\" DESC"
+  },
+  {
+    "name": "Айыппұлдар",
+    "sql": "SELECT p.kind AS \"Түрі\", COUNT(*) AS \"Саны\", ROUND(SUM(p.amount)) AS \"Сомасы, ₸\", ROUND(AVG(p.amount)) AS \"Орташа, ₸\", ROUND(MAX(p.amount)) AS \"Ең үлкені, ₸\" FROM penalties p JOIN rentals r ON r.rental_id = p.rental_id WHERE COALESCE(r.actual_return_date, r.end_date) <= :today GROUP BY p.kind ORDER BY \"Сомасы, ₸\" DESC"
+  },
+  {
+    "name": "Қарызы бар аяқталған шарттар",
+    "sql": "SELECT b.rental_id AS \"Шарт\", cl.last_name || ' ' || cl.first_name AS \"Клиент\", cl.phone AS \"Телефоны\", c.brand || ' ' || c.model AS \"Көлік\", b.finish_date AS \"Қайтарылды\", ROUND(b.total) AS \"Сомасы, ₸\", ROUND(b.paid) AS \"Төленді, ₸\", ROUND(b.balance) AS \"Қарыз, ₸\" FROM v_rental_balance b JOIN clients cl ON cl.client_id = b.client_id JOIN cars c ON c.car_id = b.car_id WHERE b.status = 'Аяқталған' AND b.balance > 0.5 AND b.finish_date <= :today ORDER BY b.balance DESC"
+  },
+  {
+    "name": "Тұрақты клиенттер",
+    "sql": "SELECT RANK() OVER (ORDER BY COUNT(*) DESC) AS \"Орын\", cl.last_name || ' ' || cl.first_name AS \"Клиент\", COUNT(*) AS \"Шарт\", SUM(b.days) AS \"Тәулік\", ROUND(SUM(b.total)) AS \"Барлығы, ₸\", MAX(b.start_date) AS \"Соңғы жалдау\" FROM v_rental_balance b JOIN clients cl ON cl.client_id = b.client_id WHERE b.status = 'Аяқталған' AND b.start_date <= :today GROUP BY b.client_id HAVING COUNT(*) >= 15 ORDER BY 1"
+  }
+]

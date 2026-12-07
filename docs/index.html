@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жол Серік Прокат – автокөлік жалдау ұйымының деректер базасы</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading" class="loading">Деректер базасы жүктелуде…</div>
+
+<!-- Кіру терезесі -->
+<section id="login" class="login hidden">
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <div class="logo">ЖС</div>
+    <h1>Жол Серік Прокат</h1>
+    <p class="muted">Автокөлік жалдау ұйымының ақпараттық жүйесі</p>
+    <label>Логин <input id="loginUser" required></label>
+    <label>Құпиясөз <input id="loginPass" type="password" required></label>
+    <div id="loginError" class="error"></div>
+    <button class="primary" type="submit">Кіру</button>
+    <div class="demo-accounts">
+      <b>Демо пайдаланушылар</b>
+      <table>
+        <tr><td>admin</td><td>Admin123</td><td>менеджер</td></tr>
+        <tr><td>client</td><td>Client123</td><td>клиент</td></tr>
+      </table>
+    </div>
+    <p class="muted small">Деректер базасы браузерде SQLite (sql.js) арқылы жұмыс істейді; өзгерістер тек осы браузерде сақталады. Жүйе күні – 2026 ж. 8 қазан.</p>
+  </form>
+</section>
+
+<!-- Негізгі терезе: сол жақта навигация -->
+<section id="main" class="shell hidden">
+  <aside class="side">
+    <div class="brand"><span class="logo sm">ЖС</span><span>Жол Серік<br>Прокат</span></div>
+    <nav id="nav"></nav>
+    <div class="who"><div id="whoami"></div><div class="small muted-l" id="sysdate"></div><button id="logout" class="ghost">Шығу</button></div>
+  </aside>
+  <main id="page"></main>
+</section>
+
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="lib/sql-wasm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
