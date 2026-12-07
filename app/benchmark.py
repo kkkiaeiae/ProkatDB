@@ -85,9 +85,10 @@ def measure(conn, sql, params):
 
 def insert_bookings(conn, n=2000):
     """Триггер тексеретін n брондауды бір транзакцияда енгізу уақыты (мс)."""
-    rows = [(random.randint(1, N_CLIENTS), random.randint(1, N_CARS), f"2030-{m:02d}-{d:02d}",
-             f"2030-{m:02d}-{d + 1:02d}") for m in range(1, 13) for d in range(1, 28, 3)]
-    rows = (rows * (n // len(rows) + 1))[:n]
+    slots = random.sample([(car, m, d) for car in range(1, N_CARS + 1) for m in range(1, 13)
+                           for d in range(1, 28, 3)], n)     # бір-бірімен қабаттаспайтын n брондау
+    rows = [(random.randint(1, N_CLIENTS), car, f"2030-{m:02d}-{d:02d}", f"2030-{m:02d}-{d + 2:02d}")
+            for car, m, d in slots]
     t = time.perf_counter()
     ok = 0
     for r in rows:

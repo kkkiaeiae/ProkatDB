@@ -330,7 +330,7 @@ function pageDash() {
     </div>
     <div class="layout cols-main-side">
       <div class="panel"><h3>Айлар бойынша түсім, млн ₸ және шарт саны</h3><div class="chart" id="chart"></div></div>
-      <div class="panel"><h3>Жақын үш күндегі операциялар</h3><div class="table-wrap h-300" id="ops"></div>
+      <div class="panel"><h3>Жақын үш күндегі операциялар</h3><div class="table-wrap h-420" id="ops"></div>
         <div class="status">Сары – қабылданатын көлік, көк – берілетін көлік. Жолды екі рет басып, шартты ашуға болады.</div></div>
     </div>`;
   const months = all(REPORTS[0].sql, { ':today': TODAY });
@@ -347,7 +347,7 @@ function pageDash() {
 }
 
 function drawChart(el, rows) {
-  const W = 760, H = 300, L = 46, B = 34, T = 14, R = 40;
+  const W = 760, H = 360, L = 46, B = 34, T = 14, R = 40;
   const max = Math.max(...rows.map((r) => r['Барлығы, ₸'])) / 1e6, maxN = Math.max(...rows.map((r) => r['Шарт']));
   const top = Math.ceil(max / 2) * 2, bw = (W - L - R) / rows.length;
   const y = (v) => H - B - (v / top) * (H - B - T);

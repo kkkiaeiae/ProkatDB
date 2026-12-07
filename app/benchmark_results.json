@@ -8,56 +8,56 @@
     "Q1": {
       "name": "Бос көліктерді іздеу (3 тәулік)",
       "without": {
-        "ms": 4059.240190999958,
+        "ms": 3600.186555999983,
         "plan": "SCAN b USING COVERING INDEX sqlite_autoindex_branches_1; SCAN c; CORRELATED SCALAR SUBQUERY 1; SCAN r; SEARCH cc USING INTEGER PRIMARY KEY (rowid=?); USE TEMP B-TREE FOR ORDER BY"
       },
       "with": {
-        "ms": 3.565186000059839,
+        "ms": 2.9540360000055443,
         "plan": "SCAN b USING COVERING INDEX sqlite_autoindex_branches_1; SCAN cc; SEARCH c USING INDEX idx_cars_class (class_id=?); CORRELATED SCALAR SUBQUERY 1; SEARCH r USING INDEX idx_rentals_car_dates (car_id=? AND start_date<?); USE TEMP B-TREE FOR ORDER BY"
       }
     },
     "Q2": {
       "name": "Бір көліктің қабаттасуын тексеру (триггер шарты)",
       "without": {
-        "ms": 11.621509000065089,
+        "ms": 14.64513700000225,
         "plan": "SCAN r"
       },
       "with": {
-        "ms": 0.009090000048672664,
+        "ms": 0.009169000009023875,
         "plan": "SEARCH r USING INDEX idx_rentals_car_dates (car_id=? AND start_date<?)"
       }
     },
     "Q3": {
       "name": "Бір клиенттің жалдау тарихы",
       "without": {
-        "ms": 13.863307999940844,
+        "ms": 15.99839699997574,
         "plan": "SCAN rentals; USE TEMP B-TREE FOR ORDER BY"
       },
       "with": {
-        "ms": 0.08236100006797642,
+        "ms": 0.08409200000869532,
         "plan": "SEARCH rentals USING INDEX idx_rentals_client (client_id=?); USE TEMP B-TREE FOR ORDER BY"
       }
     },
     "Q4": {
       "name": "Айлар бойынша түсім (толық агрегация)",
       "without": {
-        "ms": 80.95691099993019,
+        "ms": 88.40706699999146,
         "plan": "SCAN rentals; USE TEMP B-TREE FOR GROUP BY"
       },
       "with": {
-        "ms": 84.19327800004339,
+        "ms": 76.61996499996349,
         "plan": "SCAN rentals; USE TEMP B-TREE FOR GROUP BY"
       }
     }
   },
   "insert": {
     "without": {
-      "ms": 27362.379679000012,
-      "inserted": 108
+      "ms": 23440.047005999986,
+      "inserted": 2000
     },
     "with": {
-      "ms": 89.42415899991829,
-      "inserted": 108
+      "ms": 116.77413299997852,
+      "inserted": 2000
     }
   }
 }
